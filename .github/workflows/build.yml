@@ -1,0 +1,22 @@
+name: Compilar
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descargar AML
+        run: git clone --depth 1 https://github.com/RusJJ/AndroidModLoader AML
+      - name: Compilar
+        run: |
+          AMLH=$(find AML -name amlmod.h | head -1)
+          D1=$(dirname "$AMLH")
+          D2=$(dirname "$D1")
+          NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}
+          $NDK/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=./Android.mk NDK_APPLICATION_MK=./Application.mk APP_CFLAGS="-I$PWD/$D1 -I$PWD/$D2 -I$PWD/AML"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PoliceMix
+          path: libs/arm64-v8a/libPoliceMix.so
